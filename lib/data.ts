@@ -265,7 +265,8 @@ export const projects: Project[] = [
     ],
     tech: ["Python", "LlamaIndex", "Cohere", "ReAct", "Streamlit"],
     flow: ["Query", "ReAct Planner", "Vector Retrieval", "Cohere LLM", "Insights"],
-    github: GH,
+    github: `${GH}/competitive-analysis-agent`,
+    demo: "https://competitive-analysis-agent-huumzboeqbspwurq5mb59e.streamlit.app",
   },
   {
     id: "ync-triage",
@@ -282,7 +283,8 @@ export const projects: Project[] = [
     ],
     tech: ["Agno", "GPT-4o-mini", "Pinecone", "Streamlit"],
     flow: ["Ticket", "Classifier", "Hybrid Search", "GPT-4o-mini", "Draft Reply"],
-    github: GH,
+    github: `${GH}/support-triage-agent`,
+    demo: "https://support-triage-agent-nr9vesf6mbdjs3x7dgecko.streamlit.app",
   },
   {
     id: "feedwise",
@@ -298,7 +300,8 @@ export const projects: Project[] = [
     ],
     tech: ["CrewAI", "Python", "LLMs"],
     flow: ["Feedback", "Classifier", "Extractor", "Ticket Writer", "QA Scorer"],
-    github: GH,
+    github: `${GH}/feed-wise-agent`,
+    demo: "https://nidhi-sharma-1612-feed-wise-agent-uiapp-ct9s1g.streamlit.app",
   },
   {
     id: "rayeva",
@@ -314,7 +317,7 @@ export const projects: Project[] = [
     ],
     tech: ["React", "Node.js", "Express.js", "MongoDB", "GPT-4o"],
     flow: ["React UI", "Express API", "Prompt Layer", "GPT-4o", "MongoDB"],
-    github: GH,
+    github: `${GH}/rayeva-ai`,
   },
   {
     id: "healthcare-langgraph",
@@ -326,7 +329,8 @@ export const projects: Project[] = [
     highlights: ["Stateful graph-based agent workflow", "Human approval checkpoint"],
     tech: ["LangGraph", "Python", "LLMs"],
     flow: ["Question", "Research Node", "Human Review", "Answer"],
-    github: GH,
+    github: `${GH}/healthcare-research-agent`,
+    demo: "https://nidhi-sharma-1612-healthcare-research-agent-app-uwqjhr.streamlit.app",
   },
   {
     id: "code-review",
@@ -337,7 +341,7 @@ export const projects: Project[] = [
     highlights: ["Tool-using review agent", "Structured feedback output"],
     tech: ["LangChain", "Python", "LLMs"],
     flow: ["Code", "Analyzer", "LLM Review", "Feedback"],
-    github: GH,
+    github: `${GH}/code-review-agent`,
   },
   {
     id: "bookstore",
@@ -348,7 +352,7 @@ export const projects: Project[] = [
     highlights: ["Visual agent flow design", "Conversational recommendations"],
     tech: ["Langflow", "LLMs"],
     flow: ["User", "Langflow Agent", "Catalog", "Reply"],
-    github: GH,
+    github: `${GH}/bookbuddy-agent`,
   },
   {
     id: "docuswift",

@@ -83,9 +83,6 @@ export function Skills() {
                     )}
                     <Icon className={`size-4 shrink-0 ${selected ? "text-cyan" : ""}`} />
                     <span className="font-medium whitespace-nowrap">{g.name}</span>
-                    <span className="ml-auto hidden font-mono text-[11px] text-muted lg:inline">
-                      {g.core.length + g.also.length}
-                    </span>
                   </button>
                 );
               })}

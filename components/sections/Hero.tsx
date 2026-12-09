@@ -72,7 +72,8 @@ export function Hero() {
                   className={`block ${i === 1 ? "animate-shimmer text-gradient" : ""}`}
                 >
                   {word}
-                </motion.span>
+                </motion.span>{" "}
+                {/* the space keeps "Nidhi Sharma" two words in page text (search, screen readers, previews) */}
               </span>
             ))}
           </h1>

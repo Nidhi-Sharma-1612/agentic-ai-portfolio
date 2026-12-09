@@ -11,17 +11,27 @@ import { aboutStory, nowNext, profile, stats, strengths } from "@/lib/data";
 function Counter({ value, suffix }: { value: number; suffix: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
-  const [display, setDisplay] = useState(0);
 
+  // The server-rendered HTML carries the real number, so crawlers, link
+  // previews and no-JS visitors never see "0". The count-up animation only
+  // runs client-side, writing straight to the DOM.
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, value, { duration: 1.6, ease: "easeOut", onUpdate: (v) => setDisplay(Math.round(v)) });
+    const el = ref.current;
+    if (!inView || !el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const controls = animate(0, value, {
+      duration: 1.6,
+      ease: "easeOut",
+      onUpdate: (v) => {
+        el.textContent = `${Math.round(v)}${suffix}`;
+      },
+    });
     return () => controls.stop();
-  }, [inView, value]);
+  }, [inView, value, suffix]);
 
   return (
     <span ref={ref}>
-      {display}
+      {value}
       {suffix}
     </span>
   );
