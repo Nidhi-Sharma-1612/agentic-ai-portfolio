@@ -11,30 +11,43 @@ import {
 } from "ai";
 import { agentInstructions, agentTools } from "@/lib/agent-context";
 import { classifyQuestion, LIMITS, looksLikeInjection, REFUSALS, sanitizeMessages, textOf } from "@/lib/guardrails";
-import { withFallback } from "@/lib/model-fallback";
+import { usingFallback, withFallback } from "@/lib/model-fallback";
 import { clientIp, rateLimit, sameOrigin } from "@/lib/rate-limit";
 
 export const maxDuration = 30;
 
 // `guard` is a smaller, cheaper model for the topic classifier. On Gemini it also
 // has its own free-tier quota, so classification doesn't eat the agent's allowance.
+const GUARD_GEMINI = process.env.AI_GUARD_MODEL || "gemini-3.1-flash-lite";
 const MODELS = {
   anthropic: {
-    label: "Claude Haiku 4.5",
-    make: (id?: string) => anthropic(id ?? "claude-haiku-4-5"),
+    defaultId: "claude-haiku-4-5",
+    make: (id: string) => anthropic(id),
+    guardId: "claude-haiku-4-5",
     guard: () => anthropic("claude-haiku-4-5"),
   },
   openai: {
-    label: "GPT-4o mini",
-    make: (id?: string) => openai(id ?? "gpt-4o-mini"),
+    defaultId: "gpt-4o-mini",
+    make: (id: string) => openai(id),
+    guardId: "gpt-4o-mini",
     guard: () => openai("gpt-4o-mini"),
   },
   google: {
-    label: "Gemini 3.8 Flash",
-    make: (id?: string) => google(id ?? "gemini-3.8-flash"),
-    guard: () => google(process.env.AI_GUARD_MODEL || "gemini-3.1-flash-lite"),
+    defaultId: "gemini-3.8-flash",
+    make: (id: string) => google(id),
+    guardId: GUARD_GEMINI,
+    guard: () => google(GUARD_GEMINI),
   },
 };
+
+/** "gemini-3.1-flash-lite" -> "Gemini 3.1 Flash Lite", "gpt-4o-mini" -> "GPT-4o Mini". */
+const prettyModel = (id: string) =>
+  id
+    .split("-")
+    .map((w) => (/^(gpt|ai)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ")
+    .replace(/^GPT (\w)/, "GPT-$1")
+    .replace(/(\d) (\d)/g, "$1.$2");
 const KEYS = {
   anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
@@ -43,12 +56,17 @@ const KEYS = {
 
 /** Model chosen via env. AI_PROVIDER = google (default) | anthropic | openai. */
 function getModel() {
-  const provider = (process.env.AI_PROVIDER ?? "google").toLowerCase() as keyof typeof MODELS;
+  const provider = (process.env.AI_PROVIDER || "google").toLowerCase() as keyof typeof MODELS;
   if (!(provider in MODELS) || !process.env[KEYS[provider]]) return null;
-  const { label, make, guard } = MODELS[provider];
+  const { defaultId, make, guardId, guard } = MODELS[provider];
+  const id = process.env.AI_MODEL || defaultId;
   const lite = guard();
-  // If the main model is rate-limited, the lite model answers instead of erroring.
-  return { label, model: withFallback(make(process.env.AI_MODEL || undefined), lite), guard: lite };
+  // If the main model is rate-limited, overloaded or slow to start, the lite model answers instead.
+  return {
+    label: () => prettyModel(usingFallback() ? guardId : id),
+    model: id === guardId ? lite : withFallback(make(id), lite),
+    guard: lite,
+  };
 }
 
 const json = (status: number, error: string, headers?: HeadersInit) => Response.json({ error }, { status, headers });
@@ -77,7 +95,7 @@ function withLimitHeaders(res: Response, remaining: number) {
 export function GET() {
   const active = getModel();
   return Response.json(
-    { online: Boolean(active), model: active?.label ?? null },
+    { online: Boolean(active), model: active?.label() ?? null },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

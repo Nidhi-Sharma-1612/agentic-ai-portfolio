@@ -46,8 +46,8 @@ export function Skills() {
           description="From agent orchestration down to the database, and where I've actually used each tool."
         />
 
-        <Reveal className="grid gap-5 lg:grid-cols-[280px_1fr]">
-          <div className="flex flex-col gap-5">
+        <Reveal className="grid grid-cols-1 gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <div className="flex min-w-0 flex-col gap-5">
             {/* Tabs: horizontal scroll on mobile, vertical list on desktop */}
             <div
               role="tablist"
@@ -110,7 +110,7 @@ export function Skills() {
             role="tabpanel"
             id="stack-panel"
             aria-labelledby={`stack-tab-${group.id}`}
-            className="glass glow-border relative min-h-105 overflow-hidden rounded-3xl p-6 md:p-8"
+            className="glass glow-border relative min-h-105 min-w-0 overflow-hidden rounded-3xl p-6 md:p-8"
           >
             <AnimatePresence mode="wait">
               <motion.div

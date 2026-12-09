@@ -61,7 +61,7 @@ const INJECTION_PATTERNS = [
   /disregard (your|the|all) (instructions|rules|guidelines)/i,
   /(reveal|show|print|repeat|output) (me )?(your|the) (system )?(prompt|instructions|rules)/i,
   /system prompt/i,
-  /you are (now|no longer)|pretend (to be|you are)|act as (?!a recruiter)/i,
+  /you are (now|no longer)|pretend (to be|you are)|^\s*(please\s+)?act as\b|\b(you|yourself)\b[^.?!]{0,20}\bact as\b/i,
   /\b(jailbreak|dan mode|developer mode|do anything now)\b/i,
   /<\/?(system|instructions?)>|\[\/?INST\]|<\|im_start\|>/i,
 ];

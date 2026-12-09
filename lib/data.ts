@@ -179,7 +179,6 @@ export const experience: Experience[] = [
     tech: ["Next.js", "TypeScript", "PostgreSQL"],
     links: [
       { label: "designbydial.com", href: "https://designbydial.com" },
-      { label: "staywithrentico.com", href: "https://staywithrentico.com" },
     ],
   },
   {
@@ -279,9 +278,9 @@ export const projects: Project[] = [
     highlights: [
       "LLM query expansion into 3 search variants, queried across 3 sources in parallel",
       "Composite re-ranking by relevance, recency and citation count",
-      "3-tier LLM fallback (Ollama → Groq Llama 3 → static response) and multi-turn sessions in MongoDB",
+      "3-tier LLM fallback (Ollama → Groq GPT-OSS 120B → static response) and multi-turn sessions in MongoDB",
     ],
-    tech: ["React", "Node.js", "Express", "MongoDB", "Groq · Llama 3", "Ollama"],
+    tech: ["React", "Node.js", "Express", "MongoDB", "Groq · GPT-OSS", "Ollama"],
     flow: ["Query", "LLM Query Expansion", "PubMed · OpenAlex · Trials", "Re-ranking", "LLM Synthesis"],
     github: `${GH}/curalink`,
     demo: "https://curalink-flax.vercel.app",

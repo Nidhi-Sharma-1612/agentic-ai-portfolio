@@ -124,8 +124,8 @@ function RichText({ text }: { text: string }) {
     bullets = [];
   };
   text.split("\n").forEach((raw) => {
-    const line = raw.trim();
-    const bullet = line.match(/^[-*•]\s+(.*)/);
+    const line = raw.trim().replace(/^#{1,6}\s+/, "");
+    const bullet = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)/);
     if (bullet) return bullets.push(bullet[1]);
     flush();
     if (line)
@@ -190,7 +190,7 @@ function Message({ message }: { message: UIMessage }) {
         {!isUser && <AgentSteps message={message} />}
         {text && (
           <div
-            className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+            className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] ${
               isUser
                 ? "rounded-tr-sm bg-cyan/15 text-ink"
                 : guardrail
@@ -248,12 +248,15 @@ export function AgentChat() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const busy = status === "submitted" || status === "streaming";
 
+  // Re-check after each reply: the server may have switched to its fallback model.
+  const replies = messages.filter((m) => m.role === "assistant").length;
   useEffect(() => {
+    if (status !== "ready") return;
     fetch("/api/chat", { cache: "no-store" })
       .then((r) => r.json())
       .then((s: Status) => setAgentStatus(s))
-      .catch(() => setAgentStatus({ online: false, model: null }));
-  }, []);
+      .catch(() => setAgentStatus((prev) => prev ?? { online: false, model: null }));
+  }, [replies, status]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -266,7 +269,12 @@ export function AgentChat() {
       .map((m) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("")),
   );
   const nextQuestions = followUps.filter((q) => !asked.has(q)).slice(0, 3);
-  const showFollowUps = status === "ready" && !error && messages.at(-1)?.role === "assistant";
+  const last = messages.at(-1);
+  const lastText = last?.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim() ?? "";
+  // The stream can end without any text (server timeout, provider abort, user pressed stop).
+  // Without this the visitor just sees their question with no reply and no way to retry.
+  const noAnswer = status === "ready" && !error && Boolean(last) && (last!.role === "user" || !lastText);
+  const showFollowUps = status === "ready" && !error && !noAnswer && last?.role === "assistant";
   const offline = agentStatus?.online === false;
   const outOfQuestions = remaining === 0;
 
@@ -299,7 +307,7 @@ export function AgentChat() {
           description="A real tool-calling AI agent, built into this site. Ask anything about my experience, projects or skills and watch it look up the answer."
         />
 
-        <div className="grid gap-6 lg:grid-cols-[0.78fr_1.22fr]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
           {/* Chat — first on mobile */}
           <Reveal
             delay={0.1}
@@ -399,6 +407,19 @@ export function AgentChat() {
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              {noAnswer && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-sm text-amber-200/90">
+                  <span>No answer came back that time. The model may be busy.</span>
+                  <button
+                    onClick={() => regenerate()}
+                    disabled={outOfQuestions}
+                    className="rounded-lg border border-amber-400/40 px-3 py-1 text-xs font-medium transition hover:bg-amber-400/10 disabled:opacity-40"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
 
               {error && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-fuchsia/30 bg-fuchsia/10 px-4 py-3 text-sm text-fuchsia">
