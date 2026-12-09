@@ -17,6 +17,8 @@ let primaryDownUntil = 0;
 /** True while the primary model is cooling down and requests go straight to the fallback. */
 export const usingFallback = () => Date.now() < primaryDownUntil;
 
+const BOOKKEEPING = new Set(["stream-start", "response-metadata", "raw"]);
+
 class FirstChunkTimeout extends Error {
   constructor() {
     super("primary model did not start streaming in time");
@@ -56,15 +58,28 @@ async function streamWithDeadline(model: Model, params: StreamParams): Promise<S
   try {
     const result = await Promise.race([model.doStream({ ...params, abortSignal: controller.signal }), deadline]);
     const reader = result.stream.getReader();
-    const first = await Promise.race([reader.read(), deadline]);
+    // Providers emit bookkeeping parts (stream-start, response-metadata) immediately,
+    // even when the model then hangs. Only real output counts as "started".
+    const buffered: StreamPart[] = [];
+    let done = false;
+    for (;;) {
+      const next = await Promise.race([reader.read(), deadline]);
+      if (next.done) {
+        done = true;
+        break;
+      }
+      buffered.push(next.value);
+      if (!BOOKKEEPING.has((next.value as { type: string }).type)) break;
+    }
     clearTimeout(timer);
 
     const stream = new ReadableStream<StreamPart>({
       start(c) {
-        if (first.done) {
+        for (const part of buffered) c.enqueue(part);
+        if (done) {
           cleanup();
           c.close();
-        } else c.enqueue(first.value);
+        }
       },
       async pull(c) {
         const { done, value } = await reader.read();
