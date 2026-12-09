@@ -269,6 +269,24 @@ export const projects: Project[] = [
     demo: "https://competitive-analysis-agent-huumzboeqbspwurq5mb59e.streamlit.app",
   },
   {
+    id: "curalink",
+    featured: true,
+    title: "Curalink",
+    subtitle: "Multi-source RAG · Medical Research",
+    category: "fullstack-ai",
+    description:
+      "A full-stack AI medical research assistant. It expands each question into search variants, retrieves real research from PubMed, OpenAlex and ClinicalTrials.gov in parallel, re-ranks the results and synthesizes a structured, source-attributed answer.",
+    highlights: [
+      "LLM query expansion into 3 search variants, queried across 3 sources in parallel",
+      "Composite re-ranking by relevance, recency and citation count",
+      "3-tier LLM fallback (Ollama → Groq Llama 3 → static response) and multi-turn sessions in MongoDB",
+    ],
+    tech: ["React", "Node.js", "Express", "MongoDB", "Groq · Llama 3", "Ollama"],
+    flow: ["Query", "LLM Query Expansion", "PubMed · OpenAlex · Trials", "Re-ranking", "LLM Synthesis"],
+    github: `${GH}/curalink`,
+    demo: "https://curalink-flax.vercel.app",
+  },
+  {
     id: "ync-triage",
     featured: true,
     title: "YNC Support Triage Agent",

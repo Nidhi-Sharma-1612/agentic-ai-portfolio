@@ -156,7 +156,7 @@ export function Projects() {
             Agents, pipelines & <span className="text-gradient">products</span>.
           </>
         }
-        description="Three case studies in depth, with the architecture behind each one, then more of what I've built."
+        description="Four case studies in depth, with the architecture behind each one, then more of what I've built."
       />
 
       <div className="space-y-6">
